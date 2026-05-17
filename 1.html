@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>表面正常但其实很疯人格测试</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #fff4f8; color: #3a2d34; }
+    body { min-height: 100vh; overflow-x: hidden; }
+    .app {
+      min-height: 100vh;
+      padding: 24px 18px 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 178, 205, .55), transparent 34%),
+        radial-gradient(circle at 85% 20%, rgba(201, 183, 255, .5), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(255, 218, 181, .5), transparent 36%),
+        linear-gradient(160deg, #fff7fb 0%, #ffe9f2 50%, #f1eaff 100%);
+    }
+    .phone {
+      width: min(430px, 100%);
+      min-height: 720px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 32px;
+      box-shadow: 0 24px 60px rgba(210, 116, 154, .22);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sparkle { position: absolute; opacity: .65; animation: float 5s ease-in-out infinite; pointer-events: none; }
+    .s1 { top: 28px; left: 26px; font-size: 24px; }
+    .s2 { top: 70px; right: 32px; font-size: 20px; animation-delay: 1s; }
+    .s3 { bottom: 34px; left: 36px; font-size: 18px; animation-delay: 1.8s; }
+    @keyframes float { 0%,100%{ transform: translateY(0) rotate(0); } 50%{ transform: translateY(-12px) rotate(8deg); } }
+    .screen { display: none; min-height: 660px; position: relative; z-index: 2; }
+    .screen.active { display: flex; flex-direction: column; }
+    .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+    .badge { display: inline-flex; align-self: center; padding: 8px 14px; border-radius: 999px; background: rgba(255, 111, 166, .13); color: #d84d8b; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
+    h1 { font-size: 34px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -1px; }
+    .subtitle { font-size: 15px; line-height: 1.8; color: #765b68; margin: 0 auto 24px; max-width: 330px; }
+    .card { background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.95); border-radius: 26px; padding: 18px; box-shadow: 0 14px 36px rgba(174, 102, 137, .14); }
+    .warning { font-size: 13px; line-height: 1.65; color: #7c6070; margin-bottom: 22px; }
+    button { border: 0; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+    .primary-btn {
+      width: 100%; padding: 17px 18px; border-radius: 999px;
+      background: linear-gradient(135deg, #ff70ac, #9c7cff);
+      color: white; font-size: 17px; font-weight: 800;
+      box-shadow: 0 14px 26px rgba(218, 83, 151, .25);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .primary-btn:active { transform: scale(.98); box-shadow: 0 8px 18px rgba(218, 83, 151, .18); }
+    .ghost-btn { width: 100%; margin-top: 12px; padding: 14px; border-radius: 999px; background: rgba(255,255,255,.7); color: #9b6b81; font-weight: 700; }
+    .topbar { margin-bottom: 22px; }
+    .progress-info { display: flex; justify-content: space-between; font-size: 13px; color: #8a6d7a; margin-bottom: 10px; font-weight: 700; }
+    .progress { height: 10px; background: rgba(255,255,255,.76); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff70ac, #9c7cff); border-radius: 999px; transition: width .25s ease; }
+    .question-box { flex: 1; display: flex; flex-direction: column; }
+    .question-num { color: #d84d8b; font-weight: 900; font-size: 14px; margin-bottom: 12px; }
+    .question-title { font-size: 23px; line-height: 1.35; margin: 0 0 22px; }
+    .options { display: grid; gap: 12px; }
+    .option {
+      width: 100%; text-align: left; padding: 16px 16px; border-radius: 20px;
+      background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.95);
+      color: #4c3943; font-size: 15px; line-height: 1.45; font-weight: 650;
+      box-shadow: 0 8px 20px rgba(166, 88, 126, .09);
+      transition: transform .16s ease, background .16s ease;
+    }
+    .option:active { transform: scale(.985); background: #fff; }
+    .result-wrap { text-align: center; }
+    .result-type { font-size: 30px; line-height: 1.2; margin: 10px 0 8px; }
+    .result-tag { display: inline-flex; padding: 7px 13px; border-radius: 999px; background: rgba(255, 111, 166, .14); color: #d84d8b; font-size: 13px; font-weight: 800; margin-bottom: 16px; }
+    .quote { font-size: 20px; line-height: 1.45; font-weight: 900; margin: 12px 0 18px; }
+    .desc { text-align: left; color: #6d5361; font-size: 15px; line-height: 1.85; margin: 0; }
+    .keyword-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0; }
+    .keyword { padding: 7px 11px; border-radius: 999px; background: rgba(156,124,255,.12); color: #765bd4; font-size: 12px; font-weight: 800; }
+    .share-card {
+      width: 100%; aspect-ratio: 3 / 4; border-radius: 28px; padding: 26px 22px;
+      background: linear-gradient(145deg, #fff6fb, #ffe1ef 48%, #eee8ff);
+      border: 1px solid rgba(255,255,255,.95);
+      box-shadow: 0 18px 42px rgba(166, 88, 126, .16);
+      display: flex; flex-direction: column; justify-content: space-between;
+      margin: 16px 0 14px; text-align: center; position: relative; overflow: hidden;
+    }
+    .share-card::before { content: ""; position: absolute; inset: -70px; background: radial-gradient(circle, rgba(255,255,255,.85) 0 8%, transparent 9% 100%); background-size: 38px 38px; opacity: .35; }
+    .share-inner { position: relative; z-index: 1; }
+    .share-small { font-size: 13px; color: #9b7185; font-weight: 800; }
+    .share-title { font-size: 28px; line-height: 1.2; font-weight: 950; margin: 26px 0 14px; }
+    .share-quote { font-size: 19px; line-height: 1.55; font-weight: 900; color: #4e3945; margin-top: 22px; }
+    .share-bottom { font-size: 12px; color: #9b7185; font-weight: 800; position: relative; z-index: 1; }
+    canvas { display: none; }
+    .tip { font-size: 12px; line-height: 1.6; color: #957584; text-align: center; margin-top: 10px; }
+    a.download { display: block; text-decoration: none; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="phone">
+      <div class="sparkle s1">✨</div>
+      <div class="sparkle s2">🌙</div>
+      <div class="sparkle s3">🫧</div>
+
+      <section id="startScreen" class="screen active">
+        <div class="hero">
+          <div class="badge">小红书爆款测试 · 25题版</div>
+          <h1>你属于哪种<br>“表面正常但其实很疯”的人格？</h1>
+          <p class="subtitle">别人以为你情绪稳定，其实你的内心早就开了八百场小剧场。</p>
+          <div class="card warning">
+            ⚠️ 温馨提醒：本测试偏娱乐向，不做心理诊断。<br>
+            但如果测完有点破防，说明它可能真的懂你。
+          </div>
+          <button class="primary-btn" onclick="startQuiz()">开始测试 ✦</button>
+        </div>
+      </section>
+
+      <section id="quizScreen" class="screen">
+        <div class="topbar">
+          <div class="progress-info">
+            <span id="progressText">1 / 25</span>
+            <span id="progressPercent">4%</span>
+          </div>
+          <div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <div class="question-box card">
+          <div id="questionNum" class="question-num">QUESTION 01</div>
+          <h2 id="questionTitle" class="question-title"></h2>
+          <div id="options" class="options"></div>
+        </div>
+      </section>
+
+      <section id="resultScreen" class="screen">
+        <div class="result-wrap">
+          <div class="badge">你的测试结果</div>
+          <div id="resultType" class="result-type"></div>
+          <div id="resultTag" class="result-tag"></div>
+          <div class="card">
+            <div id="resultQuote" class="quote"></div>
+            <p id="resultDesc" class="desc"></p>
+            <div id="keywords" class="keyword-list"></div>
+          </div>
+          <div id="shareCard" class="share-card">
+            <div class="share-inner">
+              <div class="share-small">我的隐藏人格测试结果</div>
+              <div id="shareTitle" class="share-title"></div>
+              <div id="shareQuote" class="share-quote"></div>
+            </div>
+            <div class="share-bottom">长按保存 · 发给朋友测测</div>
+          </div>
+          <button class="primary-btn" onclick="downloadShareCard()">生成分享卡片 📸</button>
+          <button class="ghost-btn" onclick="restartQuiz()">重新测试</button>
+          <p class="tip">手机端点击“生成分享卡片”后，可保存图片发小红书/朋友圈。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <canvas id="canvas" width="900" height="1200"></canvas>
+
+  <script>
+    const questions = [
+      { q: "你最常被朋友吐槽的是？", a: ["太冷静了，像没情绪", "情绪来得很快", "想太多，脑子停不下来", "总有奇怪但好笑的想法"] },
+      { q: "深夜的你更容易做什么？", a: ["安静刷手机到睡着", "突然emo想哭", "复盘人生和人际关系", "突然想做一个大胆决定"] },
+      { q: "如果你突然消失一天，你觉得原因是？", a: ["只是想断网清静", "情绪崩了想躲起来", "在思考人生到底哪里不对", "心血来潮去做了件怪事"] },
+      { q: "别人误会你的时候，你通常会？", a: ["懒得解释，随便吧", "嘴上没事，心里爆炸", "反复想自己是不是哪里不好", "先笑一下，然后记很久"] },
+      { q: "你最像哪种状态？", a: ["表面波澜不惊", "一点就燃", "脑内连续剧", "看起来快乐但很神秘"] },
+      { q: "朋友临时取消约会，你第一反应是？", a: ["太好了，可以独处", "有点失落但不说", "开始猜是不是自己被讨厌", "立刻安排别的快乐"] },
+      { q: "你面对压力时通常会？", a: ["先处理，情绪之后再说", "直接焦虑到坐不住", "脑补最坏结局", "用玩笑带过去"] },
+      { q: "别人夸你的时候，你会？", a: ["表面淡定，心里记住", "开心到想立刻分享", "怀疑对方是不是客套", "嘴上谦虚，心里开花"] },
+      { q: "你最受不了哪种人？", a: ["没有边界感的人", "冷暴力的人", "说话模棱两可的人", "无聊又扫兴的人"] },
+      { q: "你发朋友圈/小红书前会？", a: ["确认它看起来足够正常", "看情绪，想发就发", "反复修改文案和配图", "越怪越想发"] },
+      { q: "你的安全感主要来自？", a: ["可控感", "被坚定选择", "清晰答案", "自由和新鲜感"] },
+      { q: "吵架后你更像？", a: ["冷静沉默型", "当场爆发型", "事后反刍型", "阴阳怪气型"] },
+      { q: "你最常出现的内心OS是？", a: ["算了，没必要", "凭什么啊？", "是不是我又搞砸了？", "好想发疯一下"] },
+      { q: "遇到喜欢的人，你会？", a: ["克制到像不喜欢", "热情但容易敏感", "分析对方每句话", "故意表现得很轻松"] },
+      { q: "你最怕别人发现你？", a: ["其实没有那么坚强", "其实很容易受伤", "其实想得特别多", "其实没看上去那么快乐"] },
+      { q: "你做决定时更看重？", a: ["理性和后果", "当下感受", "所有可能性", "直觉和刺激感"] },
+      { q: "你对自己的评价更接近？", a: ["清醒但累", "真诚但敏感", "细腻但内耗", "有趣但混乱"] },
+      { q: "突然收到一条冷淡回复，你会？", a: ["不回了，保持体面", "立刻难受", "分析标点符号", "发个表情包试探"] },
+      { q: "你的情绪崩溃通常发生在？", a: ["一个人安静的时候", "被忽视的时候", "想太多的时候", "看起来最开心的时候"] },
+      { q: "如果用天气形容你内心？", a: ["阴天但不下雨", "暴雨来得很突然", "雾很大看不清", "晴天里突然打雷"] },
+      { q: "你最想拥有的能力是？", a: ["完全不被影响", "被人秒懂", "停止内耗", "随时逃离现实"] },
+      { q: "你和朋友相处时更像？", a: ["稳定靠山", "情绪共鸣机", "关系观察员", "气氛制造机"] },
+      { q: "你最容易被哪句话击中？", a: ["你其实很累吧", "你不用一直懂事", "别什么都自己消化", "你笑的时候也像在藏事"] },
+      { q: "你会怎样处理难过？", a: ["压下去，继续生活", "哭一会儿就好了", "写下来/反复想", "找点快乐转移注意"] },
+      { q: "你希望别人怎么爱你？", a: ["尊重我的边界", "给我明确偏爱", "认真听我说废话", "陪我一起做奇怪的梦"] }
+    ];
+
+    const results = {
+      A: {
+        type: "🧊 冷静疯批型",
+        tag: "表面理性，内心失控",
+        quote: "你不是不疯，你只是疯得很安静。",
+        desc: "你很会控制自己，甚至会控制到别人以为你没情绪。你习惯把崩溃藏在很深的地方，白天正常生活，夜里独自消化。你不是冷漠，只是太清醒，太知道失控没有用。真正了解你的人会发现，你的平静下面，其实有很多没有说出口的委屈。",
+        keywords: ["高自控", "清醒", "边界感", "隐忍", "慢热"]
+      },
+      B: {
+        type: "🔥 情绪爆炸型",
+        tag: "爱得真，痛得也真",
+        quote: "你不是情绪化，你只是太真实。",
+        desc: "你对外界的感受很敏锐，开心是真的开心，难过也是真的难过。你不擅长假装没事，因为你的情绪总是比嘴巴先到达现场。别人可能觉得你起伏大，但其实你只是很需要确定的爱、明确的回应和被认真对待的感觉。",
+        keywords: ["敏感", "热烈", "真诚", "需要回应", "共情强"]
+      },
+      C: {
+        type: "🌙 深夜哲学家型",
+        tag: "脑内小剧场常驻嘉宾",
+        quote: "你最危险的时刻，是凌晨两点。",
+        desc: "你很容易想很多，一句话、一个表情、一次沉默，都能在你脑子里被分析出十种含义。你不是矫情，而是太擅长捕捉细节。你的内心像一座永不打烊的电影院，白天演喜剧，晚上放人生纪录片。",
+        keywords: ["内耗", "细节控", "共情", "想太多", "自省"]
+      },
+      D: {
+        type: "🌀 快乐疯子型",
+        tag: "用快乐包住混乱",
+        quote: "你不是没事，你是不想让别人担心。",
+        desc: "你很会制造气氛，也很会把难过藏进玩笑里。很多人喜欢你的有趣，却不一定知道你也有突然沉默的时候。你像一颗会发光的星星，看起来热闹，其实也需要一个安静的角落把自己拼回来。",
+        keywords: ["有趣", "自由", "反差", "外热内软", "隐藏脆弱"]
+      }
+    };
+
+    let current = 0;
+    let scores = { A: 0, B: 0, C: 0, D: 0 };
+    let finalKey = "A";
+
+    function startQuiz() {
+      current = 0;
+      scores = { A: 0, B: 0, C: 0, D: 0 };
+      showScreen("quizScreen");
+      renderQuestion();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function renderQuestion() {
+      const item = questions[current];
+      const percent = Math.round(((current + 1) / questions.length) * 100);
+      document.getElementById("progressText").innerText = `${current + 1} / ${questions.length}`;
+      document.getElementById("progressPercent").innerText = `${percent}%`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+      document.getElementById("questionNum").innerText = `QUESTION ${String(current + 1).padStart(2, "0")}`;
+      document.getElementById("questionTitle").innerText = item.q;
+      const letters = ["A", "B", "C", "D"];
+      const options = document.getElementById("options");
+      options.innerHTML = "";
+      item.a.forEach((text, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerText = `${letters[index]}. ${text}`;
+        btn.onclick = () => chooseAnswer(letters[index]);
+        options.appendChild(btn);
+      });
+    }
+
+    function chooseAnswer(letter) {
+      scores[letter] += 1;
+      current += 1;
+      if (current < questions.length) renderQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      finalKey = sorted[0][0];
+      const r = results[finalKey];
+      document.getElementById("resultType").innerText = r.type;
+      document.getElementById("resultTag").innerText = r.tag;
+      document.getElementById("resultQuote").innerText = r.quote;
+      document.getElementById("resultDesc").innerText = r.desc;
+      document.getElementById("shareTitle").innerText = r.type;
+      document.getElementById("shareQuote").innerText = `“${r.quote}”`;
+      const keywords = document.getElementById("keywords");
+      keywords.innerHTML = "";
+      r.keywords.forEach(k => {
+        const span = document.createElement("span");
+        span.className = "keyword";
+        span.innerText = k;
+        keywords.appendChild(span);
+      });
+      showScreen("resultScreen");
+    }
+
+    function restartQuiz() { showScreen("startScreen"); }
+
+    function downloadShareCard() {
+      const r = results[finalKey];
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const gradient = ctx.createLinearGradient(0, 0, W, H);
+      gradient.addColorStop(0, "#fff6fb");
+      gradient.addColorStop(0.48, "#ffe1ef");
+      gradient.addColorStop(1, "#eee8ff");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = "#ffffff";
+      for (let x = 70; x < W; x += 110) {
+        for (let y = 80; y < H; y += 110) {
+          ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#9b7185";
+      ctx.font = "bold 34px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("我的隐藏人格测试结果", W / 2, 130);
+
+      ctx.fillStyle = "#3a2d34";
+      ctx.font = "900 66px sans-serif";
+      wrapText(ctx, r.type, W / 2, 330, 760, 84);
+
+      ctx.fillStyle = "#d84d8b";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(r.tag, W / 2, 520);
+
+      ctx.fillStyle = "#4e3945";
+      ctx.font = "900 48px sans-serif";
+      wrapText(ctx, `“${r.quote}”`, W / 2, 690, 720, 70);
+
+      ctx.fillStyle = "#9b7185";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText("长按保存 · 发给朋友测测", W / 2, 1080);
+      ctx.fillText("表面正常但其实很疯人格测试", W / 2, 1130);
+
+      const link = document.createElement("a");
+      link.download = "我的隐藏人格测试结果.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = text.split("");
+      let line = "";
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && i > 0) {
+          ctx.fillText(line, x, y);
+          line = chars[i];
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+  </script>
+</body>
+</html>
