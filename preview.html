@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24小时内心监控测试</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #101225, #24152d);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 680px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    h1 { font-size: 30px; line-height: 1.25; margin: 30px 0 16px; }
+    h2 { font-size: 22px; line-height: 1.45; }
+    p { color: #d8d2e8; line-height: 1.75; }
+    .badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: rgba(107,255,235,0.12);
+      color: #8ffff1;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px;
+      margin-top: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #ff5ba1, #7b6cff, #53e5d7);
+    }
+    .option {
+      text-align: left;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      line-height: 1.45;
+    }
+    .progressText { font-size: 13px; color: #8ffff1; font-weight: bold; }
+    .bar { height: 10px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin: 10px 0 20px; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff5ba1, #53e5d7); }
+    .resultTitle { font-size: 28px; font-weight: bold; margin: 14px 0; }
+    .quote { font-size: 20px; font-weight: bold; color: white; }
+    .log {
+      white-space: pre-line;
+      font-family: monospace;
+      font-size: 12px;
+      color: #8ffff1;
+      background: rgba(0,0,0,0.28);
+      padding: 14px;
+      border-radius: 14px;
+      text-align: left;
+      margin-top: 16px;
+    }
+    .tags span {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: rgba(123,108,255,0.22);
+      color: #d7d1ff;
+      font-size: 12px;
+      margin: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="start" class="screen active">
+      <span class="badge">INNER MONITOR 30题版</span>
+      <h1>如果你的内心被监控24小时，别人会看到什么？</h1>
+      <p>这不是普通人格测试。系统会根据你的行为细节，生成一份隐藏情绪监控报告。</p>
+      <div class="card">
+        &gt; 正在连接情绪数据库...<br>
+        &gt; 正在读取深夜行为记录...<br>
+        &gt; 提醒：检测结果可能有点像被偷看。
+      </div>
+      <button id="startBtn">开始读取我的内心</button>
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="progressText" id="progressText">1 / 30</div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="card">
+        <div class="progressText" id="questionNo">RECORD 01</div>
+        <h2 id="questionTitle"></h2>
+        <div id="options"></div>
+      </div>
+    </section>
+
+    <section id="loading" class="screen">
+      <span class="badge">SYSTEM SCANNING</span>
+      <h1>系统正在生成你的监控报告...</h1>
+      <p>正在分析：回消息习惯、深夜情绪、表面状态、隐藏需求。</p>
+    </section>
+
+    <section id="result" class="screen">
+      <span class="badge">监控结果已生成</span>
+      <div class="resultTitle" id="resultTitle"></div>
+      <div class="card">
+        <div class="quote" id="resultQuote"></div>
+        <p id="resultDesc"></p>
+        <div class="log" id="resultLog"></div>
+        <div class="tags" id="tags"></div>
+      </div>
+      <button id="restartBtn">重新检测</button>
+    </section>
+  </main>
+
+  <script>
+    var questions = [
+      {q:"你有没有打了一大段话，最后又全部删掉？",a:[["经常，删完还装没事","A"],["有，但通常是怕麻烦","G"],["有，因为不知道怎么表达","C"],["没有，我想说就说","H"]]},
+      {q:"深夜你最容易出现哪种状态？",a:[["突然复盘自己哪里做错了","C"],["觉得全世界都离自己很远","B"],["想立刻消失一段时间","D"],["突然很想改变人生","H"]]},
+      {q:"别人问你没事吧，你最可能怎么回？",a:[["没事","B"],["哈哈哈哈真没事","E"],["还好，我自己缓缓","A"],["看情况，熟人才说","F"]]},
+      {q:"你最怕别人发现你哪一面？",a:[["其实很累","A"],["其实很需要被爱","F"],["其实没那么快乐","E"],["其实很容易受影响","B"]]},
+      {q:"收到冷淡回复时，你的第一反应是？",a:[["反复分析对方什么意思","C"],["装作不在乎但心里沉一下","B"],["不想回了，直接撤退","D"],["发个表情包试探一下","E"]]},
+      {q:"你压力很大的时候最常做什么？",a:[["继续做事，情绪之后再说","A"],["什么都不想管，想断联","D"],["找点好笑的东西麻痹自己","E"],["疯狂想解决方案","G"]]},
+      {q:"你有没有一种突然谁都不想理的时刻？",a:[["有，我需要重启自己","D"],["有，但我会撑着回复","A"],["有，因为怕情绪影响别人","B"],["很少，我更喜欢找人说话","H"]]},
+      {q:"你最常假装的状态是？",a:[["假装稳定","A"],["假装不在意","B"],["假装很快乐","E"],["假装不需要任何人","F"]]},
+      {q:"如果内心有监控回放，最多的画面可能是？",a:[["凌晨盯着天花板想很多","C"],["白天正常营业，晚上崩一下","A"],["打开聊天框又退出","F"],["突然想逃离所有关系","D"]]},
+      {q:"别人夸你很懂事时，你会？",a:[["有点难过，但会笑","A"],["觉得他们根本没看懂","B"],["继续维持这个人设","G"],["想说我也不想懂事","F"]]},
+      {q:"你最容易被哪种细节击中？",a:[["对方记得你随口说的话","F"],["对方突然语气变冷","C"],["别人看出你不开心","B"],["有人陪你一起疯","H"]]},
+      {q:"你处理难过的方式更像？",a:[["压下去，继续生活","A"],["沉默，不想解释","B"],["反复想，直到想通","C"],["找快乐转移注意","E"]]},
+      {q:"你最怕哪种关系状态？",a:[["不清不楚","C"],["忽冷忽热","F"],["被需要时才想起","B"],["太近，让我喘不过气","D"]]},
+      {q:"你有没有明明很难受却还在安慰别人？",a:[["太常见了","A"],["有，因为不想让场面难看","B"],["有，但事后会很累","F"],["不太会，我会先照顾自己","H"]]},
+      {q:"你的情绪最像哪种声音？",a:[["静音模式","B"],["后台运行的警报","A"],["循环播放的旧录音","C"],["突然爆开的烟花","H"]]},
+      {q:"你最常对自己说哪句话？",a:[["撑一下就过去了","A"],["算了，别麻烦别人","B"],["我是不是又想太多了","C"],["我想换个地方重新开始","D"]]},
+      {q:"朋友圈或小红书发搞笑内容时，你真实状态可能是？",a:[["真的快乐","H"],["拿来遮一下情绪","E"],["希望有人看懂但别问","B"],["只是维持正常社交","G"]]},
+      {q:"你最不喜欢别人对你说什么？",a:[["你想太多了","C"],["你怎么又消失","D"],["你不是一直都挺好吗","A"],["别那么敏感","B"]]},
+      {q:"你遇到事情时更像？",a:[["先解决，再崩溃","A"],["先感受，再解决","F"],["先分析，再分析自己","C"],["先逃一下，再回来","D"]]},
+      {q:"你最希望别人拥有哪种能力？",a:[["看懂我的沉默","B"],["主动靠近我","F"],["别逼我马上解释","D"],["告诉我明确答案","C"]]},
+      {q:"你有没有越难过越礼貌的时候？",a:[["有，而且很明显","B"],["有，我会变得特别客气","A"],["有，然后回家崩","F"],["没有，我会直接表达","H"]]},
+      {q:"你的内心最常缺什么？",a:[["休息","A"],["被看见","B"],["确定感","C"],["自由","D"]]},
+      {q:"你最像哪种隐藏状态？",a:[["正常运转但快没电","A"],["情绪被静音","B"],["脑子开了100个标签页","C"],["随时准备下线","D"]]},
+      {q:"你最常在什么时候突然沉默？",a:[["别人没听懂我时","B"],["关系变得暧昧不明时","C"],["被关心但不知道怎么回应时","F"],["热闹到我想逃时","D"]]},
+      {q:"如果给你的情绪装一个开关，它最常是？",a:[["开着但没人听见","B"],["自动省电模式","A"],["反复重启","C"],["随机爆闪","E"]]},
+      {q:"你最想逃离的不是生活，而是？",a:[["一直必须正常的自己","A"],["不能表达的情绪","B"],["脑子里的过度分析","C"],["所有人的期待","D"]]},
+      {q:"你有没有一种我其实很想被抱一下的瞬间？",a:[["有，但我不会说","F"],["有，我会用玩笑带过去","E"],["有，但觉得不该麻烦别人","B"],["有，不过我会表达","H"]]},
+      {q:"你最容易在哪种情况下崩一下？",a:[["被误解但不想解释","B"],["努力很久却没人看见","A"],["关系突然变冷","F"],["计划被打乱","G"]]},
+      {q:"你最常隐藏的不是情绪，而是？",a:[["疲惫","A"],["在意","B"],["不安","C"],["孤独","F"]]},
+      {q:"如果系统给你一句最终提示，你希望它是？",a:[["你不用一直撑着","A"],["你的沉默也值得被听见","B"],["不是所有事都需要反复证明","C"],["你可以暂时离开，但别丢下自己","D"]]}
+    ];
+
+    var results = {
+      A:{title:"高功能崩溃者",quote:"你最厉害的地方，是崩溃了还在继续生活。",desc:"你非常擅长维持正常。别人看到的是稳定、靠谱、没问题，但你其实常常在没人看见的地方慢慢没电。",log:["> 08:32 正常营业中","> 16:48 情绪电量低于20%","> 02:11 仍选择明天继续"],tags:["高自控","疲惫","靠谱","隐忍"]},
+      B:{title:"情绪静音人",quote:"你不是没感觉，你只是太会说没事。",desc:"你一天里有大量情绪没有被表达。你会体谅别人，会避免麻烦，会把难过包装成礼貌。",log:["> 11:06 检测到强烈在意","> 11:07 用户回复：没事","> 23:42 未发送情绪累计过多"],tags:["压抑","敏感","礼貌","被看见"]},
+      C:{title:"深夜复盘机",quote:"你不是想太多，是你的心一直在找答案。",desc:"你对关系和细节非常敏锐。一个语气、一个标点、一次沉默，都可能被你反复分析。",log:["> 00:48 开始分析普通回复","> 01:17 生成第9种可能性","> 02:36 仍未获得安全感"],tags:["内耗","细节","复盘","确定感"]},
+      D:{title:"间歇性消失人格",quote:"你会突然消失，因为你需要把自己拼回来。",desc:"你的消失不是惩罚别人，而是给自己一个重新呼吸的地方。",log:["> 14:20 社交负荷过载","> 14:22 进入离线模式","> 19:05 尝试恢复沟通"],tags:["断联","自由","自救","边界"]},
+      E:{title:"假装快乐样本",quote:"你最会的事，是一边崩溃一边说笑死。",desc:"你很会制造气氛，也很会用快乐保护自己。你的幽默是一层保护膜。",log:["> 10:09 发布搞笑内容","> 10:10 检测到隐藏低落","> 10:11 成功伪装为快乐"],tags:["反差","幽默","藏事","保护色"]},
+      F:{title:"缺爱警报器",quote:"你不是黏人，你只是很怕自己不重要。",desc:"你其实很需要明确的爱和稳定的回应。你会装作不需要，但会记住对方有没有把你放在心上。",log:["> 15:33 检测到期待回应","> 15:35 假装无所谓","> 23:18 仍在等待答案"],tags:["偏爱","在意","安全感","柔软"]},
+      G:{title:"清醒控制台",quote:"你不是冷静，你是在努力不让生活塌掉。",desc:"你很擅长分析、安排、解决问题。你讨厌失控，所以会提前想很多步骤。",log:["> 09:00 生成今日计划","> 09:03 预测风险12项","> 21:40 控制感下降"],tags:["清醒","计划","控制","焦虑"]},
+      H:{title:"野生重启者",quote:"你会乱，会痛，但你总能重新亮起来。",desc:"你不是没有低谷，只是恢复力很强。你身上有一种野生的生命力。",log:["> 13:14 检测到情绪波动","> 13:16 开始自我重启","> 18:30 准备再次发光"],tags:["生命力","自由","直觉","重启"]}
+    };
+
+    var current = 0;
+    var scores = {};
+    var finalKey = "A";
+
+    function resetScores() {
+      scores = {A:0,B:0,C:0,D:0,E:0,F:0,G:0,H:0};
+    }
+
+    function get(id) {
+      return document.getElementById(id);
+    }
+
+    function show(id) {
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.remove("active");
+      }
+      get(id).classList.add("active");
+    }
+
+    function startQuiz() {
+      current = 0;
+      resetScores();
+      show("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      var item = questions[current];
+      var percent = Math.round((current + 1) * 100 / questions.length);
+      get("progressText").textContent = (current + 1) + " / " + questions.length;
+      get("fill").style.width = percent + "%";
+      get("questionNo").textContent = "RECORD " + String(current + 1).padStart(2, "0");
+      get("questionTitle").textContent = item.q;
+
+      var box = get("options");
+      box.innerHTML = "";
+      for (var i = 0; i < item.a.length; i++) {
+        var btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = String.fromCharCode(65 + i) + ". " + item.a[i][0];
+        btn.setAttribute("data-key", item.a[i][1]);
+        btn.onclick = function() {
+          choose(this.getAttribute("data-key"));
+        };
+        box.appendChild(btn);
+      }
+    }
+
+    function choose(key) {
+      scores[key] = scores[key] + 1;
+      current = current + 1;
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        show("loading");
+        setTimeout(showResult, 700);
+      }
+    }
+
+    function getWinner() {
+      var winner = "A";
+      for (var key in scores) {
+        if (scores[key] > scores[winner]) {
+          winner = key;
+        }
+      }
+      return winner;
+    }
+
+    function showResult() {
+      finalKey = getWinner();
+      var r = results[finalKey];
+      get("resultTitle").textContent = r.title;
+      get("resultQuote").textContent = r.quote;
+      get("resultDesc").textContent = r.desc;
+      get("resultLog").textContent = r.log.join("\n");
+
+      var tags = get("tags");
+      tags.innerHTML = "";
+      for (var i = 0; i < r.tags.length; i++) {
+        var span = document.createElement("span");
+        span.textContent = r.tags[i];
+        tags.appendChild(span);
+      }
+      show("result");
+    }
+
+    function restart() {
+      show("start");
+    }
+
+    window.onload = function() {
+      resetScores();
+      get("startBtn").onclick = startQuiz;
+      get("restartBtn").onclick = restart;
+    };
+  </script>
+</body>
+</html>
